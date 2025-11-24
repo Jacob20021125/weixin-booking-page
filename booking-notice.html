@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>齐祺渔锅【瀚海泰苑店】 - 预订通知</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E63946',
+            secondary: '#1D3557',
+            accent: '#A8DADC',
+            light: '#F1FAEE',
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto { content-visibility: auto; }
+      .text-shadow { text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+      .edit-input { @apply w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none; }
+      .edit-select { @apply w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none appearance-none bg-white; }
+      .edit-btn { @apply bg-primary text-white py-2 px-4 rounded-lg hover:bg-primary/90 transition-colors; }
+      .read-only-text { @apply font-semibold text-lg; }
+      .link-primary { @apply text-primary hover:text-primary/80 underline transition-colors; }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+  <div id="notification-page" class="min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-secondary">预订通知</h1>
+        <div class="flex space-x-4">
+          <button id="share-btn" class="text-gray-600 hover:text-primary transition-colors">
+            <i class="fa fa-share-alt text-lg"></i>
+          </button>
+          <button id="help-btn" class="text-gray-600 hover:text-primary transition-colors">
+            <i class="fa fa-phone text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+      <!-- 店铺形象图 -->
+      <div class="relative rounded-2xl overflow-hidden mb-6">
+        <!-- 餐厅图片 -->
+        <img id="restaurant-image" src="https://picsum.photos/id/292/800/400" alt="悦享餐厅环境" class="w-full h-48 object-cover">
+        
+        <!-- 管理员模式下显示图片上传按钮 -->
+        <div id="image-upload-container" class="absolute top-4 right-4 hidden">
+          <input type="file" id="image-upload" accept="image/*" class="hidden">
+          <label for="image-upload" class="bg-black/50 text-white p-2 rounded-lg cursor-pointer hover:bg-black/70 transition-colors">
+            <i class="fa fa-upload mr-1"></i> 更换图片
+          </label>
+        </div>
+        
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+          <div class="p-6 text-white">
+            <!-- 餐厅名称 -->
+            <div id="restaurant-name-container">
+              <h2 class="text-2xl font-bold mb-1 read-only-text" id="restaurant-name-text">齐祺渔锅【瀚海泰苑店】</h2>
+              <input type="text" id="restaurant-name-input" class="edit-input hidden" value="齐祺渔锅【瀚海泰苑店】" style="position: absolute; bottom: 4rem; left: 2.5rem; width: calc(100% - 5rem); background: rgba(0,0,0,0.5); color: white; border-color: rgba(255,255,255,0.3);">
+            </div>
+            <p class="text-white/90">您的预订信息如下</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心预订信息卡片 -->
+      <div class="bg-white rounded-2xl shadow-md p-6 mb-6">
+        <h3 class="text-xl font-bold text-secondary mb-4 flex items-center">
+          <i class="fa fa-calendar-check-o text-primary mr-2"></i>
+          预订信息
+        </h3>
+        
+        <div id="booking-info" class="space-y-4">
+          <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+            <span class="text-gray-500">预订人：</span>
+            <div id="name-container">
+              <span class="read-only-text">牛先生</span>
+              <input type="text" class="edit-input hidden" id="name" value="牛先生">
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+            <span class="text-gray-500">包厢号：</span>
+            <div id="room-container">
+              <span class="read-only-text text-primary">豪华包厢A</span>
+              <select class="edit-select hidden" id="room">
+                <option value="豪华包厢A" selected>豪华包厢A</option>
+                <option value="豪华包厢B">豪华包厢B</option>
+                <option value="商务包厢1号">商务包厢1号</option>
+                <option value="商务包厢2号">商务包厢2号</option>
+                <option value="VIP包厢">VIP包厢</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+            <span class="text-gray-500">用餐日期：</span>
+            <div id="date-container">
+              <span class="read-only-text">2023年10月25日 (周三)</span>
+              <input type="date" class="edit-input hidden" id="date" value="2023-10-25">
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+            <span class="text-gray-500">用餐时间：</span>
+            <div id="time-container">
+              <span class="read-only-text">18:30</span>
+              <select class="edit-select hidden" id="time">
+                <option value="11:30">11:30</option>
+                <option value="12:00">12:00</option>
+                <option value="12:30">12:30</option>
+                <option value="18:00">18:00</option>
+                <option value="18:30" selected>18:30</option>
+                <option value="19:00">19:00</option>
+                <option value="19:30">19:30</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center">
+            <span class="text-gray-500">用餐人数：</span>
+            <div id="guests-container">
+              <span class="read-only-text">6人</span>
+              <select class="edit-select hidden" id="guests">
+                <option value="2">2人</option>
+                <option value="3-4">3-4人</option>
+                <option value="5-6" selected>5-6人</option>
+                <option value="7-8">7-8人</option>
+                <option value="9-10">9-10人</option>
+                <option value="10+">10人以上</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div id="save-btn-container" class="mt-6 text-center hidden">
+          <button id="save-btn" class="edit-btn">保存修改</button>
+        </div>
+      </div>
+
+      <!-- 店铺信息和联系方式 -->
+      <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
+        <h3 class="text-xl font-bold text-secondary mb-4">餐厅信息</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 店铺位置（高德地图链接） -->
+          <div class="flex items-start space-x-3">
+            <div class="bg-primary/10 p-3 rounded-full text-primary">
+              <i class="fa fa-map-marker"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-secondary">店铺位置</h4>
+              <!-- 可修改：替换为你的餐厅地址和经纬度（高德地图URI格式） -->
+              <a href="amapuri://navigation?to=39.921983,116.481028,悦享餐厅&mode=driving" class="link-primary" target="_blank">
+                北京市朝阳区建国路88号现代城A座10层
+              </a>
+            </div>
+          </div>
+          <!-- 联系电话（可直接拨打） -->
+          <div class="flex items-start space-x-3">
+            <div class="bg-primary/10 p-3 rounded-full text-primary">
+              <i class="fa fa-phone"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-secondary">联系电话</h4>
+              <!-- 可修改：替换为你的餐厅电话 -->
+              <a href="tel:01012345678" class="link-primary">
+                010-12345678
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- 底部信息 -->
+    <footer class="bg-white border-t border-gray-200 py-4">
+      <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+        <p>© 2025 悦享餐厅. 保留所有权利</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 管理员白名单（替换为你的微信OpenID）
+      const ADMIN_OPEN_IDS = [
+        '你的微信OpenID_1', 
+        '你的微信OpenID_2'
+      ];
+
+      // 微信JS-SDK配置
+      wx.config({
+        debug: false,
+        appId: '你的微信公众号AppID',
+        timestamp: '1627273200',
+        nonceStr: 'abcdefg123456',
+        signature: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+        jsApiList: ['getLocation', 'onMenuShareTimeline', 'onMenuShareAppMessage', 'openLocation']
+      });
+
+      let isAdmin = false;
+      let newImageUrl = ''; // 存储新图片URL
+
+      // 微信JS-SDK就绪后处理
+      wx.ready(function() {
+        // 获取用户信息判断权限
+        wx.getUserInfo({
+          success: function(res) {
+            const openid = res.userInfo.openid;
+            isAdmin = ADMIN_OPEN_IDS.includes(openid);
+            initPageMode();
+            loadSavedData(); // 加载保存的数据
+          },
+          fail: function() {
+            isAdmin = false;
+            initPageMode();
+            loadSavedData(); // 加载保存的数据
+          }
+        });
+
+        // 处理店铺位置点击（微信内优先使用微信地图）
+        document.querySelector('a[href^="amapuri"]').addEventListener('click', function(e) {
+          if (navigator.userAgent.match(/MicroMessenger/i)) {
+            e.preventDefault();
+            // 微信内调用微信地图接口
+            wx.openLocation({
+              latitude: 39.921983, // 纬度（可修改）
+              longitude: 116.481028, // 经度（可修改）
+              name: document.getElementById('restaurant-name-text').textContent, // 使用当前餐厅名称
+              address: '北京市朝阳区建国路88号现代城A座10层', // 详细地址（可修改）
+              scale: 16, // 地图缩放级别
+              infoUrl: ''
+            });
+          }
+        });
+      });
+
+      // 初始化页面模式（编辑/只读）
+      function initPageMode() {
+        if (isAdmin) {
+          // 管理员模式：显示所有编辑控件
+          document.querySelectorAll('.edit-input, .edit-select').forEach(el => el.classList.remove('hidden'));
+          document.querySelectorAll('.read-only-text').forEach(el => el.classList.add('hidden'));
+          document.getElementById('save-btn-container').classList.remove('hidden');
+          document.getElementById('image-upload-container').classList.remove('hidden');
+          document.getElementById('restaurant-name-input').classList.remove('hidden');
+        } else {
+          // 顾客模式：隐藏所有编辑控件
+          document.querySelectorAll('.edit-input, .edit-select').forEach(el => el.classList.add('hidden'));
+          document.querySelectorAll('.read-only-text').forEach(el => el.classList.remove('hidden'));
+          document.getElementById('save-btn-container').classList.add('hidden');
+          document.getElementById('image-upload-container').classList.add('hidden');
+          document.getElementById('restaurant-name-input').classList.add('hidden');
+        }
+      }
+
+      // 加载保存的数据
+      function loadSavedData() {
+        const savedData = localStorage.getItem('bookingData');
+        if (savedData) {
+          const data = JSON.parse(savedData);
+          
+          // 更新预订信息
+          document.getElementById('name').value = data.name || '张先生';
+          document.getElementById('room').value = data.room || '豪华包厢A';
+          document.getElementById('date').value = data.dateInput || '2023-10-25';
+          document.getElementById('time').value = data.time || '18:30';
+          document.getElementById('guests').value = data.guests || '5-6';
+          
+          // 更新静态文本
+          document.querySelector('#name-container .read-only-text').textContent = data.name || '张先生';
+          document.querySelector('#room-container .read-only-text').textContent = data.room || '豪华包厢A';
+          document.querySelector('#date-container .read-only-text').textContent = data.date || '2023年10月25日 (周三)';
+          document.querySelector('#time-container .read-only-text').textContent = data.time || '18:30';
+          document.querySelector('#guests-container .read-only-text').textContent = (data.guests || '5-6') + '人';
+          
+          // 更新餐厅信息
+          if (data.restaurantName) {
+            document.getElementById('restaurant-name-text').textContent = data.restaurantName;
+            document.getElementById('restaurant-name-input').value = data.restaurantName;
+          }
+          
+          if (data.restaurantImage) {
+            document.getElementById('restaurant-image').src = data.restaurantImage;
+            newImageUrl = data.restaurantImage;
+          }
+        }
+      }
+
+      // 保存修改
+      document.getElementById('save-btn').addEventListener('click', function() {
+        // 获取所有表单值
+        const name = document.getElementById('name').value;
+        const room = document.getElementById('room').value;
+        const dateInput = document.getElementById('date').value;
+        const time = document.getElementById('time').value;
+        const guests = document.getElementById('guests').value;
+        const restaurantName = document.getElementById('restaurant-name-input').value;
+        
+        // 验证必填项
+        if (!name || !room || !dateInput || !time || !guests || !restaurantName) {
+          alert('请填写完整信息！');
+          return;
+        }
+
+        // 格式化日期
+        const formattedDate = formatDate(dateInput);
+
+        // 更新静态文本
+        document.querySelector('#name-container .read-only-text').textContent = name;
+        document.querySelector('#room-container .read-only-text').textContent = room;
+        document.querySelector('#date-container .read-only-text').textContent = formattedDate;
+        document.querySelector('#time-container .read-only-text').textContent = time;
+        document.querySelector('#guests-container .read-only-text').textContent = guests + '人';
+        document.getElementById('restaurant-name-text').textContent = restaurantName;
+        
+        // 如果有新图片，更新图片
+        if (newImageUrl) {
+          document.getElementById('restaurant-image').src = newImageUrl;
+        }
+
+        // 保存到本地存储
+        localStorage.setItem('bookingData', JSON.stringify({
+          name,
+          room,
+          date: formattedDate,
+          dateInput, // 保存原始日期值
+          time,
+          guests,
+          restaurantName,
+          restaurantImage: newImageUrl || document.getElementById('restaurant-image').src
+        }));
+
+        alert('修改保存成功！');
+      });
+
+      // 图片上传处理
+      document.getElementById('image-upload').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          // 检查文件类型
+          if (!file.type.match('image.*')) {
+            alert('请选择图片文件！');
+            return;
+          }
+
+          // 读取图片并显示预览
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            newImageUrl = e.target.result;
+            document.getElementById('restaurant-image').src = newImageUrl;
+          }
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // 日期格式化函数
+      function formatDate(dateStr) {
+        const date = new Date(dateStr);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const weekDay = weekDays[date.getDay()];
+        return `${year}年${month}月${day}日 (${weekDay})`;
+      }
+
+      // 微信分享功能
+      document.getElementById('share-btn').addEventListener('click', function() {
+        if (typeof WeixinJSBridge !== 'undefined') {
+          WeixinJSBridge.invoke('shareTimeline', {
+            title: `我在${document.getElementById('restaurant-name-text').textContent}预订了包厢，一起来吧！`,
+            link: window.location.href,
+            imgUrl: document.getElementById('restaurant-image').src,
+            desc: '齐祺渔锅一个吃鱼的地方',
+            success: function() {
+              alert('分享成功');
+            }
+          });
+        } else {
+          alert('请在微信中打开以分享');
+        }
+      });
+
+      // 帮助按钮（直接拨打餐厅电话）
+      document.getElementById('help-btn').addEventListener('click', function() {
+        window.location.href = 'tel:01012345678'; // 可修改为你的餐厅电话
+      });
+    });
+  </script>
+</body>
